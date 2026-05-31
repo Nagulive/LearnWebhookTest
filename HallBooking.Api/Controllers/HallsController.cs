@@ -56,14 +56,9 @@ public class HallsController : ControllerBase
         // (For production with millions of rows, use PostGIS directly in the DB query)
         if (lat.HasValue && lng.HasValue && radiusKm.HasValue)
         {
-            // Note: Since Latitude/Longitude weren't explicitly selected in the DTO previously,
-            // we should technically query the original entities and map after filtering.
-            // For simplicity in this iteration, we refetch the entities that match.
+            var filteredHalls = new List<HallResponseDto>();
 
-            var allEntities = await query.ToListAsync();
-            var filteredIds = new List<Guid>();
-
-            foreach (var hall in allEntities)
+            foreach (var hall in hallsList)
             {
                 var R = 6371; // Radius of earth in km
                 var dLat = (hall.Latitude - lat.Value) * (Math.PI / 180);
@@ -77,11 +72,11 @@ public class HallsController : ControllerBase
 
                 if (distance <= radiusKm.Value)
                 {
-                    filteredIds.Add(hall.Id);
+                    filteredHalls.Add(hall);
                 }
             }
 
-            hallsList = hallsList.Where(h => filteredIds.Contains(h.Id)).ToList();
+            return Ok(filteredHalls);
         }
 
         return Ok(hallsList);
