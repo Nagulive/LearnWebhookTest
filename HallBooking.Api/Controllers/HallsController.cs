@@ -12,6 +12,9 @@ namespace HallBooking.Api.Controllers;
 [Route("api/[controller]")]
 public class HallsController : ControllerBase
 {
+    private const int EarthRadiusKm = 6371;
+    private const double DegreesToRadians = Math.PI / 180;
+
     private readonly IApplicationDbContext _context;
     private readonly IImageService _imageService;
 
@@ -60,15 +63,14 @@ public class HallsController : ControllerBase
 
             foreach (var hall in hallsList)
             {
-                var R = 6371; // Radius of earth in km
-                var dLat = (hall.Latitude - lat.Value) * (Math.PI / 180);
-                var dLon = (hall.Longitude - lng.Value) * (Math.PI / 180);
+                var dLat = (hall.Latitude - lat.Value) * DegreesToRadians;
+                var dLon = (hall.Longitude - lng.Value) * DegreesToRadians;
                 var a =
                     Math.Sin(dLat/2) * Math.Sin(dLat/2) +
-                    Math.Cos(lat.Value * (Math.PI / 180)) * Math.Cos(hall.Latitude * (Math.PI / 180)) *
+                    Math.Cos(lat.Value * DegreesToRadians) * Math.Cos(hall.Latitude * DegreesToRadians) *
                     Math.Sin(dLon/2) * Math.Sin(dLon/2);
                 var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1-a));
-                var distance = R * c;
+                var distance = EarthRadiusKm * c;
 
                 if (distance <= radiusKm.Value)
                 {
