@@ -13,10 +13,12 @@ namespace HallBooking.Api.Controllers;
 public class HallsController : ControllerBase
 {
     private readonly IApplicationDbContext _context;
+    private readonly IImageService _imageService;
 
-    public HallsController(IApplicationDbContext context)
+    public HallsController(IApplicationDbContext context, IImageService imageService)
     {
         _context = context;
+        _imageService = imageService;
     }
 
     [HttpGet]
@@ -44,6 +46,7 @@ public class HallsController : ControllerBase
             FullAddress = h.FullAddress,
             Latitude = h.Latitude,
             Longitude = h.Longitude,
+            ImageUrl = h.ImageUrl,
             OwnerId = h.OwnerId,
             OwnerName = h.Owner.Name,
             IsApprovedByAdmin = h.IsApprovedByAdmin
@@ -53,14 +56,9 @@ public class HallsController : ControllerBase
         // (For production with millions of rows, use PostGIS directly in the DB query)
         if (lat.HasValue && lng.HasValue && radiusKm.HasValue)
         {
-            // Note: Since Latitude/Longitude weren't explicitly selected in the DTO previously,
-            // we should technically query the original entities and map after filtering.
-            // For simplicity in this iteration, we refetch the entities that match.
+            var filteredHalls = new List<HallResponseDto>();
 
-            var allEntities = await query.ToListAsync();
-            var filteredIds = new List<Guid>();
-
-            foreach (var hall in allEntities)
+            foreach (var hall in hallsList)
             {
                 var R = 6371; // Radius of earth in km
                 var dLat = (hall.Latitude - lat.Value) * (Math.PI / 180);
@@ -74,11 +72,11 @@ public class HallsController : ControllerBase
 
                 if (distance <= radiusKm.Value)
                 {
-                    filteredIds.Add(hall.Id);
+                    filteredHalls.Add(hall);
                 }
             }
 
-            hallsList = hallsList.Where(h => filteredIds.Contains(h.Id)).ToList();
+            return Ok(filteredHalls);
         }
 
         return Ok(hallsList);
@@ -107,6 +105,7 @@ public class HallsController : ControllerBase
                 FullAddress = h.FullAddress,
                 Latitude = h.Latitude,
                 Longitude = h.Longitude,
+                ImageUrl = h.ImageUrl,
                 OwnerId = h.OwnerId,
                 OwnerName = h.Owner.Name,
                 IsApprovedByAdmin = h.IsApprovedByAdmin
@@ -136,6 +135,7 @@ public class HallsController : ControllerBase
             FullAddress = hall.FullAddress,
             Latitude = hall.Latitude,
             Longitude = hall.Longitude,
+            ImageUrl = hall.ImageUrl,
             OwnerId = hall.OwnerId,
             OwnerName = hall.Owner.Name,
             IsApprovedByAdmin = hall.IsApprovedByAdmin
@@ -244,6 +244,35 @@ public class HallsController : ControllerBase
         await _context.SaveChangesAsync(default);
 
         return NoContent();
+    }
+
+    [Authorize(Roles = "HallOwner")]
+    [HttpPost("{id}/image")]
+    public async Task<IActionResult> UploadHallImage(Guid id, IFormFile file)
+    {
+        var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdString == null || !Guid.TryParse(userIdString, out Guid ownerId))
+            return Unauthorized();
+
+        var hall = await _context.Halls.FindAsync(id);
+        if (hall == null) return NotFound();
+
+        if (hall.OwnerId != ownerId) return Forbid();
+
+        if (file == null || file.Length == 0)
+            return BadRequest("No file uploaded.");
+
+        try
+        {
+            var imageUrl = await _imageService.UploadImageAsync(file);
+            hall.ImageUrl = imageUrl;
+            await _context.SaveChangesAsync(default);
+            return Ok(new { ImageUrl = imageUrl });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"Internal server error: {ex.Message}");
+        }
     }
 
     [Authorize(Roles = "Admin")]
