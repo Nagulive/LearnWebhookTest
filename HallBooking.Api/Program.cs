@@ -36,7 +36,17 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // Dependency Injection
 builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
 builder.Services.AddScoped<INotificationService, HallBooking.Infrastructure.Services.RealNotificationService>();
-builder.Services.AddScoped<IPaymentService, HallBooking.Infrastructure.Services.RazorpayPaymentService>();
+
+var razorpayKeyId = builder.Configuration["Razorpay:KeyId"];
+if (string.IsNullOrEmpty(razorpayKeyId) || razorpayKeyId == "mock_key_id")
+{
+    builder.Services.AddScoped<IPaymentService, HallBooking.Infrastructure.Services.MockPaymentService>();
+}
+else
+{
+    builder.Services.AddScoped<IPaymentService, HallBooking.Infrastructure.Services.RazorpayPaymentService>();
+}
+
 builder.Services.AddScoped<IImageService, HallBooking.Infrastructure.Services.MockImageUploadService>();
 
 // Register FluentValidation
