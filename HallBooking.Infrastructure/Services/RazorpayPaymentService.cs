@@ -15,13 +15,12 @@ public class RazorpayPaymentService : IPaymentService
 
     public Task<string> CreatePaymentOrderAsync(decimal amount, string currency, string receiptId)
     {
-        string key = _configuration["Razorpay:KeyId"] ?? "mock_key_id";
-        string secret = _configuration["Razorpay:KeySecret"] ?? "mock_key_secret";
+        string? key = _configuration["Razorpay:KeyId"];
+        string? secret = _configuration["Razorpay:KeySecret"];
 
-        // MOCK fallback for local testing without real keys
-        if (key == "mock_key_id")
+        if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(secret))
         {
-            return Task.FromResult($"mock_order_{Guid.NewGuid().ToString("N").Substring(0, 8)}");
+            throw new InvalidOperationException("Razorpay configuration is missing.");
         }
 
         try
@@ -47,12 +46,11 @@ public class RazorpayPaymentService : IPaymentService
 
     public Task<bool> VerifyPaymentSignatureAsync(string orderId, string paymentId, string signature)
     {
-        string secret = _configuration["Razorpay:KeySecret"] ?? "mock_key_secret";
+        string? secret = _configuration["Razorpay:KeySecret"];
 
-        // MOCK fallback
-        if (secret == "mock_key_secret")
+        if (string.IsNullOrEmpty(secret))
         {
-            return Task.FromResult(true);
+            throw new InvalidOperationException("Razorpay secret is missing.");
         }
 
         try
