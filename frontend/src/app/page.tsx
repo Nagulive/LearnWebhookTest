@@ -108,7 +108,7 @@ export default function Home() {
 
           // 2. Setup Razorpay options
           const options = {
-              key: "mock_key_id", // In real app, this would be env variable NEXT_PUBLIC_RAZORPAY_KEY
+              key: process.env.NEXT_PUBLIC_RAZORPAY_KEY || "", // In real app, this would be env variable NEXT_PUBLIC_RAZORPAY_KEY
               amount: bookingModal!.pricePerDay * 100,
               currency: "INR",
               name: "Hall Booking Platform",
