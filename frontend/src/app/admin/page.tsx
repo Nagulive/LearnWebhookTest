@@ -29,6 +29,7 @@ export default function AdminDashboard() {
   const [unapprovedHalls, setUnapprovedHalls] = useState<Hall[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
 
   const fetchData = async () => {
     try {
@@ -50,12 +51,15 @@ export default function AdminDashboard() {
   }, []);
 
   const approveHall = async (id: string) => {
+    setApprovingId(id);
     try {
       await apiClient.put(`/Halls/${id}/approve`);
       toast.success("Hall approved successfully!");
       fetchData();
     } catch {
       toast.error("Failed to approve hall");
+    } finally {
+      setApprovingId(null);
     }
   };
 
@@ -106,8 +110,10 @@ export default function AdminDashboard() {
                       </div>
                       <button
                         onClick={() => approveHall(hall.id)}
-                        className="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700 transition">
-                        Approve
+                        disabled={approvingId === hall.id}
+                        aria-busy={approvingId === hall.id}
+                        className="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-blue-600">
+                        {approvingId === hall.id ? "Approving..." : "Approve"}
                       </button>
                     </div>
                   ))}

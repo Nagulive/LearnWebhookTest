@@ -1,0 +1,3 @@
+## 2024-06-18 - Localized Loading State for List Actions
+**Learning:** When dealing with item lists (like unapproved halls), using generic loading booleans causes the entire UI to lock up or lose context. Implementing ID-based state tracking (e.g., `approvingId`) combined with `aria-busy` allows localized feedback. This provides accurate context for screen readers and visually indicates progress for a specific item without blocking the whole list.
+**Action:** Always use ID-specific loading states (`aria-busy={loadingId === item.id}`) rather than generic `isLoading` flags for actions within a list. Ensure disabled attributes and focus-visible rings are applied for comprehensive accessibility.
