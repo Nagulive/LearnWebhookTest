@@ -1,0 +1,3 @@
+## 2024-05-18 - Missing Programmatic Label Associations and Async Loading States in Forms
+**Learning:** Found a pattern in this app's authentication forms where labels lack programmatic `htmlFor` association with their inputs, reducing screen reader compatibility. Additionally, asynchronous form submission buttons lacked disabled/loading states, which could lead to duplicate API requests and provides poor user feedback.
+**Action:** Always ensure React forms implement explicit programmatic label associations (using `htmlFor` and `id`). Additionally, asynchronous form submission buttons must include disabled/loading states to provide UI feedback and prevent duplicate API requests.
