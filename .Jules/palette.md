@@ -1,0 +1,3 @@
+## 2026-06-21 - [ID-based Loading States for Context-Aware Accessibility]
+**Learning:** Using generic loading booleans (e.g., `isLoading`) for lists of items disables all items and creates ambiguous accessibility states (`aria-busy`). Implementing ID-based state tracking (e.g., `approvingId`) ensures localized visual feedback and precise context-aware accessibility attributes.
+**Action:** Always prefer ID-based loading state tracking over generic booleans when performing asynchronous operations on items rendered in a list or mapped array.
