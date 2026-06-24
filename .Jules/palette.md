@@ -1,0 +1,3 @@
+## 2024-05-18 - Auth Forms Loading States & Accessibility
+**Learning:** Explicit `htmlFor` and `id` linking for labels to inputs helps with automated testing and accessibility checks, as elements can be reliably queried using `get_by_label()`. Without these, elements are merely visually adjacent which breaks screen readers. Implementing loading states (`disabled={isLoading}`) correctly surfaces interaction feedback preventing duplicate clicks while awaiting network responses.
+**Action:** When working on asynchronous forms, verify inputs have explicitly linked labels, and the submit button has a loading style, disables when busy, and communicates state clearly (e.g. "Signing In...").
