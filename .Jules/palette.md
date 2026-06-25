@@ -1,0 +1,3 @@
+## 2026-06-25 - [Localized Loading States for List Actions]
+**Learning:** For actions performed on items in a list (like approving a specific hall), using a generic global loading boolean creates a poor UX where all buttons might appear disabled or loading. Using ID-based state tracking (e.g., `approvingId`) provides localized, context-aware feedback, preventing the user from triggering the same action multiple times, and allowing proper accessibility attributes (`aria-busy`) to be applied to the specific element being operated on.
+**Action:** When implementing asynchronous actions in lists or tables, default to using ID-based loading states rather than global loading booleans to ensure localized feedback and accurate a11y context.
