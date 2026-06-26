@@ -1,0 +1,3 @@
+## 2024-10-24 - Accessibility and UX for Auth Forms
+**Learning:** React form inputs without explicit `htmlFor` and `id` programmatic associations negatively impact screen reader experiences, even if they are visually adjacent. Additionally, failing to disable form submission buttons during async operations can lead to duplicate API requests and confusing UI states.
+**Action:** Always verify that every form `<label>` has an `htmlFor` attribute that strictly matches the `id` of its corresponding input element. Implement disabled/loading states (e.g., using `useState(false)`) on all submit buttons performing async requests to provide immediate feedback and prevent double submissions.

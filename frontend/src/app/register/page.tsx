@@ -13,6 +13,7 @@ export default function Register() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [role, setRole] = useState("0"); // Default: Customer (0)
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const { login } = useAuthStore();
   const router = useRouter();
@@ -20,6 +21,7 @@ export default function Register() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setIsLoading(true);
 
     try {
       const response = await apiClient.post("/Auth/register", {
@@ -44,6 +46,8 @@ export default function Register() {
         } else {
             setError("Registration failed.");
         }
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -55,35 +59,39 @@ export default function Register() {
         {error && <div className="bg-red-100 text-red-700 p-2 mb-4 rounded text-xs overflow-auto">{error}</div>}
 
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">Name</label>
-          <input type="text" className="w-full border p-2 rounded text-black" value={name} onChange={(e) => setName(e.target.value)} required />
+          <label htmlFor="name" className="block text-sm font-medium mb-1">Name</label>
+          <input id="name" type="text" className="w-full border p-2 rounded text-black" value={name} onChange={(e) => setName(e.target.value)} required />
         </div>
 
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">Email</label>
-          <input type="email" className="w-full border p-2 rounded text-black" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <label htmlFor="email" className="block text-sm font-medium mb-1">Email</label>
+          <input id="email" type="email" className="w-full border p-2 rounded text-black" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
 
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">Phone Number</label>
-          <input type="text" className="w-full border p-2 rounded text-black" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
+          <label htmlFor="phoneNumber" className="block text-sm font-medium mb-1">Phone Number</label>
+          <input id="phoneNumber" type="text" className="w-full border p-2 rounded text-black" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
         </div>
 
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">Password</label>
-          <input type="password" className="w-full border p-2 rounded text-black" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+          <label htmlFor="password" className="block text-sm font-medium mb-1">Password</label>
+          <input id="password" type="password" className="w-full border p-2 rounded text-black" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
         </div>
 
         <div className="mb-6">
-          <label className="block text-sm font-medium mb-1">Account Type</label>
-          <select className="w-full border p-2 rounded text-black" value={role} onChange={(e) => setRole(e.target.value)}>
+          <label htmlFor="role" className="block text-sm font-medium mb-1">Account Type</label>
+          <select id="role" className="w-full border p-2 rounded text-black" value={role} onChange={(e) => setRole(e.target.value)}>
               <option value="0">Customer (Book Halls)</option>
               <option value="1">Hall Owner (List Halls)</option>
           </select>
         </div>
 
-        <button type="submit" className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">
-          Create Account
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none transition-colors"
+        >
+          {isLoading ? "Creating Account..." : "Create Account"}
         </button>
 
         <p className="mt-4 text-center text-sm">
