@@ -1,0 +1,3 @@
+## 2024-06-27 - ID-Based State Tracking for Localized Feedback
+**Learning:** When dealing with item lists (like approving individual halls in an admin dashboard), using a single generic boolean loading state for the whole page/list leads to poor UX, as users don't know which specific action is processing, and it makes it hard to manage focus/accessibility attributes like `aria-busy`.
+**Action:** Use ID-based state tracking (e.g., `approvingId`) instead of generic loading booleans (e.g., `isLoading`). This enables localized button disabling, targeted visual feedback (like changing "Approve" to "Approving..."), and accurate context-aware accessibility attributes like `aria-busy` strictly on the affected element.
