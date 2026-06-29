@@ -1,0 +1,3 @@
+## 2024-06-29 - Login Form Accessibility and Loading States
+**Learning:** Found that forms in the app lacked programmatic label associations (`htmlFor`/`id`), async operation loading states, and appropriate ARIA live regions for error messages, resulting in potential accessibility gaps and duplicate submissions.
+**Action:** Implemented a reusable pattern including explicit `htmlFor`/`id` bindings for inputs, disabled states (`disabled={isLoading}`) on inputs and buttons with visual feedback (`disabled:opacity-70 disabled:cursor-not-allowed`), and `role="alert" aria-live="assertive"` on error messages to improve screen reader compatibility and prevent duplicate async calls. Apply this pattern to other forms like Registration.
