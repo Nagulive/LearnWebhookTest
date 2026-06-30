@@ -10,12 +10,14 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuthStore();
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setIsLoading(true);
 
     try {
       const response = await apiClient.post("/Auth/login", { email, password });
@@ -33,6 +35,8 @@ export default function Login() {
       } else {
          setError("Login failed.");
       }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -44,29 +48,37 @@ export default function Login() {
         {error && <div className="bg-red-100 text-red-700 p-2 mb-4 rounded">{error}</div>}
 
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">Email</label>
+          <label htmlFor="email" className="block text-sm font-medium mb-1">Email</label>
           <input
+            id="email"
             type="email"
-            className="w-full border p-2 rounded text-black"
+            className="w-full border p-2 rounded text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-70 disabled:cursor-not-allowed"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
+            disabled={isLoading}
           />
         </div>
 
         <div className="mb-6">
-          <label className="block text-sm font-medium mb-1">Password</label>
+          <label htmlFor="password" className="block text-sm font-medium mb-1">Password</label>
           <input
+            id="password"
             type="password"
-            className="w-full border p-2 rounded text-black"
+            className="w-full border p-2 rounded text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-70 disabled:cursor-not-allowed"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            disabled={isLoading}
           />
         </div>
 
-        <button type="submit" className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">
-          Sign In
+        <button
+          type="submit"
+          className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed"
+          disabled={isLoading}
+        >
+          {isLoading ? "Signing In..." : "Sign In"}
         </button>
 
         <p className="mt-4 text-center text-sm">
