@@ -1,0 +1,3 @@
+## 2024-07-01 - ID-Based Loading States for List Items
+**Learning:** When dealing with lists of items where each item has an independent asynchronous action (e.g., approving a hall in an admin dashboard), using a single global boolean `isLoading` state creates poor UX by disabling all items simultaneously and failing to provide localized feedback. It also prevents setting accurate context-aware accessibility attributes like `aria-busy` on the specific element being processed.
+**Action:** Always use ID-based state tracking (e.g., `approvingId`) for lists of items to provide localized visual feedback (like changing text to "Approving..."), disable only the active button, and apply `aria-busy={true}` specifically to the element undergoing the action.
