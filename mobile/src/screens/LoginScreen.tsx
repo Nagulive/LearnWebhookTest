@@ -13,12 +13,6 @@ export default function LoginScreen() {
       const response = await apiClient.post('/Auth/login', { email, password });
       const { token, name, role } = response.data;
 
-      // Simple role check to ensure we only let Customers test the mobile app for now
-      if (role !== 0) {
-        Alert.alert('Access Denied', 'The mobile app is currently optimized for Customers only.');
-        return;
-      }
-
       login(token, name, role.toString());
     } catch (err: any) {
       Alert.alert('Login Failed', err.response?.data || 'Invalid credentials');

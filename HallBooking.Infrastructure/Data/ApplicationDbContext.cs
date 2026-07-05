@@ -17,7 +17,6 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // Configure relations
         modelBuilder.Entity<Hall>()
             .HasOne(h => h.Owner)
             .WithMany(u => u.HallsOwned)
@@ -35,8 +34,5 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             .WithMany(h => h.Bookings)
             .HasForeignKey(b => b.HallId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        // Setup initial user for Admin
-        // More setup can be done here.
     }
 }
