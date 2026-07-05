@@ -6,6 +6,17 @@ import apiClient from "../../lib/apiClient";
 import { useAuthStore } from "../../store/authStore";
 import Link from "next/link";
 
+function getErrorMessage(errorData: unknown) {
+  if (typeof errorData === "string") return errorData;
+  if (errorData && typeof errorData === "object") {
+    const errObj = errorData as { message?: unknown; errors?: unknown };
+    if (typeof errObj.message === "string") return errObj.message;
+    if (typeof errObj.errors === "string") return errObj.errors;
+    return JSON.stringify(errorData);
+  }
+  return "Login failed.";
+}
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,10 +39,11 @@ export default function Login() {
       else router.push("/"); // Role 0 = Customer
 
     } catch (err: unknown) {
-      if (err instanceof Error && 'response' in err) {
-         setError((err as { response?: { data?: string } }).response?.data || "Login failed.");
+      const responseData = (err as { response?: { data?: unknown } }).response?.data;
+      if (responseData) {
+        setError(getErrorMessage(responseData));
       } else {
-         setError("Login failed.");
+        setError("Login failed.");
       }
     }
   };

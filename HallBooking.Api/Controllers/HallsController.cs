@@ -46,7 +46,7 @@ public class HallsController : ControllerBase
             FullAddress = h.FullAddress,
             Latitude = h.Latitude,
             Longitude = h.Longitude,
-            ImageUrl = h.ImageUrl,
+            ImageUrl = null, // Column not yet in database
             OwnerId = h.OwnerId,
             OwnerName = h.Owner.Name,
             IsApprovedByAdmin = h.IsApprovedByAdmin
@@ -105,7 +105,7 @@ public class HallsController : ControllerBase
                 FullAddress = h.FullAddress,
                 Latitude = h.Latitude,
                 Longitude = h.Longitude,
-                ImageUrl = h.ImageUrl,
+                ImageUrl = null, // Column not yet in database
                 OwnerId = h.OwnerId,
                 OwnerName = h.Owner.Name,
                 IsApprovedByAdmin = h.IsApprovedByAdmin
@@ -135,7 +135,7 @@ public class HallsController : ControllerBase
             FullAddress = hall.FullAddress,
             Latitude = hall.Latitude,
             Longitude = hall.Longitude,
-            ImageUrl = hall.ImageUrl,
+            ImageUrl = null, // Column not yet in database
             OwnerId = hall.OwnerId,
             OwnerName = hall.Owner.Name,
             IsApprovedByAdmin = hall.IsApprovedByAdmin

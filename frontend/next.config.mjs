@@ -4,11 +4,10 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://api:8080/api/:path*' // Proxy to Backend container
+        destination: 'http://localhost:5005/api/:path*' // Proxy to Backend (local development)
       }
     ]
-  },
-  output: 'standalone',
+  }
 };
 
 export default nextConfig;

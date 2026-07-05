@@ -6,6 +6,17 @@ import apiClient from "../../lib/apiClient";
 import { useAuthStore } from "../../store/authStore";
 import Link from "next/link";
 
+function getErrorMessage(errorData: unknown) {
+  if (typeof errorData === "string") return errorData;
+  if (errorData && typeof errorData === "object") {
+    const errObj = errorData as { message?: unknown; errors?: unknown };
+    if (typeof errObj.message === "string") return errObj.message;
+    if (typeof errObj.errors === "string") return errObj.errors;
+    return JSON.stringify(errorData);
+  }
+  return "Registration failed.";
+}
+
 export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -35,11 +46,11 @@ export default function Register() {
 
     } catch (err: unknown) {
         if (err instanceof Error && 'response' in err) {
-            const errorResponse = (err as { response?: { data?: { errors?: unknown } | string } }).response?.data;
-            if(errorResponse && typeof errorResponse === 'object' && errorResponse.errors) {
-                setError(JSON.stringify(errorResponse.errors));
+            const errorResponse = (err as { response?: { data?: { errors?: unknown } | string | object } }).response?.data;
+            if (errorResponse && typeof errorResponse === 'object' && 'errors' in errorResponse && errorResponse.errors) {
+                setError(JSON.stringify((errorResponse as { errors: unknown }).errors));
             } else {
-                setError(typeof errorResponse === 'string' ? errorResponse : "Registration failed.");
+                setError(getErrorMessage(errorResponse));
             }
         } else {
             setError("Registration failed.");

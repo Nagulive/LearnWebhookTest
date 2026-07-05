@@ -76,6 +76,8 @@ public class AuthController : ControllerBase
         var key = _configuration["Jwt:Key"];
         if (string.IsNullOrEmpty(key))
             throw new InvalidOperationException("JWT Key is not configured.");
+        if (Encoding.UTF8.GetByteCount(key) < 16)
+            throw new InvalidOperationException("JWT Key must be at least 128 bits (16 bytes) long. Update Jwt:Key to a longer secret.");
 
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);

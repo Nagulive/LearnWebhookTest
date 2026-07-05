@@ -71,13 +71,22 @@ export default function OwnerDashboard() {
       fetchData(); // Refresh list
     } catch (err: unknown) {
         if (err instanceof Error && 'response' in err) {
-            const errorResponse = (err as { response?: { data?: { errors?: unknown } | string } }).response?.data;
-            if(errorResponse && typeof errorResponse === 'object' && errorResponse.errors) {
-                setError(JSON.stringify(errorResponse.errors));
+            const errorResponse = (err as { response?: { data?: { errors?: unknown } | string | object } }).response?.data;
+            if (errorResponse && typeof errorResponse === 'object' && 'errors' in errorResponse && errorResponse.errors) {
+                setError(JSON.stringify((errorResponse as { errors: unknown }).errors));
                 toast.error("Validation failed. Check form.");
             } else {
-                setError(typeof errorResponse === 'string' ? errorResponse : "Failed to add hall.");
-                toast.error(typeof errorResponse === 'string' ? errorResponse : "Failed to add hall.");
+                const message =
+                    typeof errorResponse === "string"
+                        ? errorResponse
+                        : errorResponse && typeof errorResponse === "object"
+                            ? (() => {
+                                const errorObj = errorResponse as { message?: unknown };
+                                return typeof errorObj.message === "string" ? errorObj.message : "Failed to add hall.";
+                              })()
+                            : "Failed to add hall.";
+                setError(message);
+                toast.error(message);
             }
         } else {
             setError("Failed to add hall.");

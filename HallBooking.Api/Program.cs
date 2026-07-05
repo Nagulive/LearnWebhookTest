@@ -50,6 +50,10 @@ if (string.IsNullOrEmpty(jwtKey))
 {
     throw new InvalidOperationException("JWT Key must be configured in environment variables or appsettings.");
 }
+if (Encoding.UTF8.GetByteCount(jwtKey) < 16)
+{
+    throw new InvalidOperationException("JWT Key must be at least 128 bits (16 bytes) long. Update Jwt:Key to a longer secret.");
+}
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

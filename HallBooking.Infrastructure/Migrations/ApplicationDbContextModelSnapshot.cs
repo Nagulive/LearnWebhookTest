@@ -82,6 +82,9 @@ namespace HallBooking.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
                     b.Property<bool>("IsApprovedByAdmin")
                         .HasColumnType("boolean");
 
